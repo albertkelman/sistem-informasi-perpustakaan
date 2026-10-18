@@ -3,9 +3,12 @@
 UAS Pemrograman Web Framework (SYS61645) — **Kelompok 8**  
 Program Studi Sistem Informasi, Universitas Singaperbangsa Karawang 
 
-## Anggota Tim | Nama | NPM | GitHub | | --- | --- | --- | 
+## Anggota Tim | Nama | NPM | GitHub |
+
 | Albert Kelman Sitorus | 2410631250038 | @albertkelman | 
+
 | Nisa Ainul Hakim | 2410631250026 | @nisainlhk | 
+
 | Muhammad Rheza Shahzada Mustahfiz Farhan | 2410631250019 | @rhezashahz | 
 
 ## Deskripsi 
