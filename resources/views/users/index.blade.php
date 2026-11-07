@@ -23,6 +23,20 @@
                         </a>
                     </div>
 
+                    <form method="GET" action="{{ route('users.index') }}" class="mb-4 flex gap-2">
+                        <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari nama atau email..." class="flex-1 border border-gray-300 rounded-md shadow-sm p-2">
+                        
+                        <button type="submit" class="px-4 py-2  hover:bg-blue-700">
+                            Cari
+                        </button>
+                        
+                        @if ($search)
+                            <a href="{{ route('users.index') }}" class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400">
+                                Reset
+                            </a>
+                        @endif
+                    </form>
+
                     <table class="min-w-full border border-gray-300">
                         <thead class="bg-gray-100">
                             <tr>
@@ -56,11 +70,26 @@
                                                 Hapus
                                             </button>
                                         </form>
+
+                                        @if ($users->isEmpty())
+                                            <tr>
+                                                <td colspan="4" class="border px-4 py-4 text-center text-gray-500">
+                                                    @if ($search)
+                                                        Tidak ada user yang cocok dengan "{{ $search }}"
+                                                    @else
+                                                        Belum ada data user
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
+                    <div class="mt-4">
+                        {{ $users->links() }}
+                    </div>
                 </div>
             </div>
         </div>
