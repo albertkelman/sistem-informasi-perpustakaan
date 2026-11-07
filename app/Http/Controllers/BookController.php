@@ -7,13 +7,19 @@ use App\Models\Book;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+
+    public function index(Request $request)
     {
-        $books = Book::with('category')->get();
-        return view('books.index', compact('books'));
+        $search = $request->query('search');
+        $books = Book::with('category')
+        ->when($search, function ($query, $search) {
+            $query->where('title', 'like', "%{$search}%")
+                ->orWhere('author', 'like', "%{$search}%");
+        })
+        ->paginate(10)
+        ->withQueryString();
+
+        return view('books.index', compact('books', 'search'));
     }
 
     /**
