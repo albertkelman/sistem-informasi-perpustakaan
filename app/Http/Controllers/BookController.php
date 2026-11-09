@@ -8,10 +8,18 @@ use App\Models\Category;
 
 class BookController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $books = Book::with('category')->get();
-        return view('books.index', compact('books'));
+        $search = $request->query('search');
+        $books = Book::with('category')
+            ->when($search, function ($query, $search) {
+                $query->where('title', 'like', "%{$search}%")
+                    ->orWhere('author', 'like', "%{$search}%");
+            })
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('books.index', compact('books', 'search'));
     }
 
     public function create()
@@ -32,8 +40,8 @@ class BookController extends Controller
         Book::create($validated);
 
         return redirect()
-        ->route('books.index')
-        ->with('success', 'Buku berhasil ditambahkan');
+            ->route('books.index')
+            ->with('success', 'Buku berhasil ditambahkan');
     }
 
     public function show(string $id)
@@ -63,8 +71,8 @@ class BookController extends Controller
         $book->update($validated);
 
         return redirect()
-        ->route('books.index')
-        ->with('success', 'Buku berhasil diupdate');
+            ->route('books.index')
+            ->with('success', 'Buku berhasil diupdate');
     }
 
     public function destroy(string $id)
@@ -72,7 +80,7 @@ class BookController extends Controller
         Book::findOrFail($id)->delete();
 
         return redirect()
-        ->route('books.index')
-        ->with('success', 'Buku berhasil dihapus');
+            ->route('books.index')
+            ->with('success', 'Buku berhasil dihapus');
     }
 }

@@ -7,10 +7,17 @@ use App\Models\Category;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::all(); 
-        return view('categories.index', compact('categories'));
+        $search = $request->query('search');
+        $categories = Category::query()
+        ->when($search, function ($query, $search) {
+            $query->where('name', 'like', "%{$search}%");
+        })
+        ->paginate(10)
+        ->withQueryString();
+
+        return view('categories.index', compact('categories', 'search'));
     }
 
     public function create()
