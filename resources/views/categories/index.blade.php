@@ -23,14 +23,13 @@
                         </a>
                     </div>
 
-                    <!-- FORM PENCARIAN KATEGORI -->
                     <form method="GET" action="{{ route('categories.index') }}" class="mb-4 flex gap-2">
                         <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari nama kategori..." class="flex-1 border border-gray-300 rounded-md shadow-sm p-2">
-                        
+
                         <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
                             Cari
                         </button>
-                        
+
                         @if ($search)
                             <a href="{{ route('categories.index') }}" class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400">
                                 Reset
@@ -38,19 +37,18 @@
                         @endif
                     </form>
 
-                    <!-- TABEL DATA KATEGORI -->
                     <table class="min-w-full border border-gray-300">
                         <thead class="bg-gray-100">
                             <tr>
-                                <th class="border px-4 py-2 text-left w-2/3">Nama Kategori</th>
-                                <th class="border px-4 py-2 text-center w-1/3">Aksi</th>
+                                <th class="border px-4 py-2 text-left">Nama Kategori</th>
+                                <th class="border px-4 py-2 text-left">Deskripsi</th>
+                                <th class="border px-4 py-2 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- CEK DATA KOSONG -->
                             @if ($categories->isEmpty())
                                 <tr>
-                                    <td colspan="2" class="border px-4 py-4 text-center text-gray-500">
+                                    <td colspan="3" class="border px-4 py-4 text-center text-gray-500">
                                         @if ($search)
                                             Tidak ada kategori yang cocok dengan "{{ $search }}"
                                         @else
@@ -59,10 +57,10 @@
                                     </td>
                                 </tr>
                             @else
-                                <!-- LOOPING DATA -->
                                 @foreach ($categories as $category)
                                     <tr>
                                         <td class="border px-4 py-2">{{ $category->name }}</td>
+                                        <td class="border px-4 py-2">{{ $category->description ?? '-' }}</td>
                                         <td class="border px-4 py-2 text-center">
                                             <a href="{{ route('categories.show', $category->id) }}"
                                                 class="inline-block px-3 py-1 bg-gray-500 text-white text-xs rounded hover:bg-gray-600">
@@ -87,12 +85,11 @@
                             @endif
                         </tbody>
                     </table>
-                    
-                    <!-- PAGINATION -->
+
                     <div class="mt-4">
                         {{ $categories->links() }}
                     </div>
-                    
+
                 </div>
             </div>
         </div>
