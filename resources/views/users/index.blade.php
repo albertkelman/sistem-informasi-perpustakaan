@@ -25,11 +25,11 @@
 
                     <form method="GET" action="{{ route('users.index') }}" class="mb-4 flex gap-2">
                         <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari nama atau email..." class="flex-1 border border-gray-300 rounded-md shadow-sm p-2">
-                        
-                        <button type="submit" class="px-4 py-2  hover:bg-blue-700">
+
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
                             Cari
                         </button>
-                        
+
                         @if ($search)
                             <a href="{{ route('users.index') }}" class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400">
                                 Reset
@@ -47,49 +47,51 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($users as $user)
+                            @if ($users->isEmpty())
                                 <tr>
-                                    <td class="border px-4 py-2">{{ $user->name }}</td>
-                                    <td class="border px-4 py-2">{{ $user->email }}</td>
-                                    <td class="border px-4 py-2">{{ $user->role }}</td>
-                                    <td class="border px-4 py-2 text-center">
-                                        <a href="{{ route('users.show', $user->id) }}"
-                                            class="inline-block px-3 py-1 bg-gray-500 text-white text-xs rounded hover:bg-gray-600">
-                                            Detail
-                                        </a>
-                                        <a href="{{ route('users.edit', $user->id) }}"
-                                            class="inline-block px-3 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600">
-                                            Edit
-                                        </a>
-                                        <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="inline-block"
-                                            onsubmit="return confirm('Yakin ingin menghapus user ini?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                class="px-3 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600">
-                                                Hapus
-                                            </button>
-                                        </form>
-
-                                        @if ($users->isEmpty())
-                                            <tr>
-                                                <td colspan="4" class="border px-4 py-4 text-center text-gray-500">
-                                                    @if ($search)
-                                                        Tidak ada user yang cocok dengan "{{ $search }}"
-                                                    @else
-                                                        Belum ada data user
-                                                    @endif
-                                                </td>
-                                            </tr>
+                                    <td colspan="4" class="border px-4 py-4 text-center text-gray-500">
+                                        @if ($search)
+                                            Tidak ada user yang cocok dengan "{{ $search }}"
+                                        @else
+                                            Belum ada data user
                                         @endif
                                     </td>
                                 </tr>
-                            @endforeach
+                            @else
+                                @foreach ($users as $user)
+                                    <tr>
+                                        <td class="border px-4 py-2">{{ $user->name }}</td>
+                                        <td class="border px-4 py-2">{{ $user->email }}</td>
+                                        <td class="border px-4 py-2">{{ $user->role }}</td>
+                                        <td class="border px-4 py-2 text-center">
+                                            <a href="{{ route('users.show', $user->id) }}"
+                                                class="inline-block px-3 py-1 bg-gray-500 text-white text-xs rounded hover:bg-gray-600">
+                                                Detail
+                                            </a>
+                                            <a href="{{ route('users.edit', $user->id) }}"
+                                                class="inline-block px-3 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600">
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="inline-block"
+                                                onsubmit="return confirm('Yakin ingin menghapus user ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                    class="px-3 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @endif
                         </tbody>
                     </table>
+
                     <div class="mt-4">
                         {{ $users->links() }}
                     </div>
+
                 </div>
             </div>
         </div>
