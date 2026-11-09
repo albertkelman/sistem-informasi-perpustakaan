@@ -16,12 +16,14 @@
                         </div>
                     @endif
 
-                    <div class="mb-4 flex justify-end">
-                        <a href="{{ route('users.create') }}"
-                            class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                            + Tambah User
-                        </a>
-                    </div>
+                    @can('manage-users')
+                        <div class="mb-4 flex justify-end">
+                            <a href="{{ route('users.create') }}"
+                                class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                                + Tambah User
+                            </a>
+                        </div>
+                    @endcan
 
                     <form method="GET" action="{{ route('users.index') }}" class="mb-4 flex gap-2">
                         <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari nama atau email..." class="flex-1 border border-gray-300 rounded-md shadow-sm p-2">
@@ -62,7 +64,11 @@
                                     <tr>
                                         <td class="border px-4 py-2">{{ $user->name }}</td>
                                         <td class="border px-4 py-2">{{ $user->email }}</td>
-                                        <td class="border px-4 py-2">{{ $user->role }}</td>
+                                        <td class="border px-4 py-2">
+                                            <span class="px-2 py-1 text-xs font-semibold rounded {{ $user->role === 'admin' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800' }}">
+                                                {{ ucfirst($user->role) }}
+                                            </span>
+                                        </td>
                                         <td class="border px-4 py-2 text-center">
                                             <a href="{{ route('users.show', $user->id) }}"
                                                 class="inline-block px-3 py-1 bg-gray-500 text-white text-xs rounded hover:bg-gray-600">
