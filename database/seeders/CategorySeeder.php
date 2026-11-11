@@ -9,30 +9,15 @@ class CategorySeeder extends Seeder
 {
     public function run(): void
     {
-        $categories = [
-            [
-                'name' => 'Fiksi',
-                'description' => 'Buku-buku fiksi, novel, dan cerita rekaan.',
-            ],
-            [
-                'name' => 'Non-Fiksi',
-                'description' => 'Buku berdasarkan kisah nyata, fakta, atau sejarah.',
-            ],
-            [
-                'name' => 'Teknologi',
-                'description' => 'Buku pemrograman, ilmu komputer, dan teknologi.',
-            ],
-            [
-                'name' => 'Sains',
-                'description' => 'Buku pengetahuan alam, matematika, dan ilmu pengetahuan.',
-            ],
-        ];
-
-        foreach ($categories as $category) {
-            Category::firstOrCreate(
-                ['name' => $category['name']],
-                ['description' => $category['description']]
-            );
+        $categories = [ 
+            ['name' => 'Fiksi', 'description' => 'Novel, cerpen, dan karya fiksi'], 
+            ['name' => 'Non-Fiksi', 'description' => 'Biografi, sejarah, dan karya ilmiah populer'], 
+            ['name' => 'Teknologi', 'description' => 'Pemrograman, komputer, dan teknik'], 
+            ['name' => 'Pendidikan', 'description' => 'Buku pelajaran dan referensi akademik'], 
+        ]; 
+        
+        foreach ($categories as $cat) { 
+            Category::create($cat);
         }
     }
 }

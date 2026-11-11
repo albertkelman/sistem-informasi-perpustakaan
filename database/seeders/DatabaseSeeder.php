@@ -8,17 +8,13 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     public function run(): void
     {
-        $this->call([
-            CategorySeeder::class,
-        ]);
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([ 
+		UserSeeder::class, 
+		CategorySeeder::class, 
+		BookSeeder::class, 
+		MemberSeeder::class,
         ]);
     }
 }
