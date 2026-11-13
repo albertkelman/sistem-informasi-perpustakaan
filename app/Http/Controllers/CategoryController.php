@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Category;
+use App\Http\Requests\CategoryStoreRequest;
+use App\Http\Requests\CategoryUpdateRequest;
 
 class CategoryController extends Controller
 {
@@ -25,7 +27,7 @@ class CategoryController extends Controller
         return view('categories.create');
     }
 
-    public function store(Request $request)
+    public function store(CategoryStoreRequest $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
@@ -51,7 +53,7 @@ class CategoryController extends Controller
         return view('categories.edit', compact('category'));
     }
 
-    public function update(Request $request, string $id)
+    public function update(CategoryUpdateRequest $request, string $id)
     {
         $category = Category::findOrFail($id);
 
@@ -69,9 +71,18 @@ class CategoryController extends Controller
 
     public function destroy(string $id)
     {
-        Category::findOrFail($id)->delete();
+        $category = Category::findOrFail($id);
 
+        $bookCount = $category->books()->count();
+    if ($bookCount > 0) {
         return redirect()
+            ->route('categories.index')
+            ->with('error', "Kategori '{$category->name}' tidak bisa dihapus karena masih digunakan oleh {$bookCount} buku. Hapus atau pindahkan bukunya dulu.");
+    }
+
+    $category->delete();
+
+    return redirect()
         ->route('categories.index')
         ->with('success', 'Kategori berhasil dihapus');
     }

@@ -34,6 +34,6 @@ class Borrowing extends Model
     }
 
     public function details(){
-        return $this->hasMany(BorrowingDetail::Class);
+        return $this->hasMany(BorrowingDetail::class);
     }
 }

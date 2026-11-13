@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Book;
 use App\Models\Category;
+use App\Http\Requests\BookStoreRequest;
+use App\Http\Requests\BookUpdateRequest;
 
 class BookController extends Controller
 {
@@ -28,7 +30,7 @@ class BookController extends Controller
         return view('books.create', compact('categories'));
     }
 
-    public function store(Request $request)
+    public function store(BookStoreRequest $request)
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -57,7 +59,7 @@ class BookController extends Controller
         return view('books.edit', compact('book', 'categories'));
     }
 
-    public function update(Request $request, string $id)
+    public function update(BookUpdateRequest $request, string $id)
     {
         $book = Book::findOrFail($id);
 
@@ -77,10 +79,24 @@ class BookController extends Controller
 
     public function destroy(string $id)
     {
-        Book::findOrFail($id)->delete();
+        $book = Book::findOrFail($id);
 
+        $activeBorrowingCount = $book->borrowingDetails()
+        ->whereHas('borrowing', function ($query) {
+            $query->where('status', 'borrowed');
+        })
+        ->count();
+
+    if ($activeBorrowingCount > 0) {
         return redirect()
             ->route('books.index')
-            ->with('success', 'Buku berhasil dihapus');
+            ->with('error', "Buku '{$book->title}' tidak bisa dihapus karena masih dipinjam. Tunggu buku dikembalikan dulu.");
+    }
+
+    $book->delete();
+
+    return redirect()
+        ->route('books.index')
+        ->with('success', 'Buku berhasil dihapus');
     }
 }
