@@ -12,7 +12,8 @@ class Member extends Model
 
     protected $fillable = ['name' , 'email' , 'phone' , 'address'];
 
-    public function borrowings(){
+    public function borrowings()
+    {
         return $this->hasMany(Borrowing::class);
     }
 }
