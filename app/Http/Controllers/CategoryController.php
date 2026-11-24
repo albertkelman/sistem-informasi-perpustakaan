@@ -29,10 +29,7 @@ class CategoryController extends Controller
 
     public function store(CategoryStoreRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:categories,name',
-            'description' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         Category::create($validated);
 
@@ -57,10 +54,7 @@ class CategoryController extends Controller
     {
         $category = Category::findOrFail($id);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:categories,name,' . $id,
-            'description' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         $category->update($validated);
 
@@ -74,16 +68,17 @@ class CategoryController extends Controller
         $category = Category::findOrFail($id);
 
         $bookCount = $category->books()->count();
-    if ($bookCount > 0) {
+
+        if ($bookCount > 0) {
+            return redirect()
+                ->route('categories.index')
+                ->with('error', "Kategori '{$category->name}' tidak bisa dihapus karena masih digunakan oleh {$bookCount} buku. Hapus atau pindahkan bukunya dulu.");
+        }
+
+        $category->delete();
+
         return redirect()
             ->route('categories.index')
-            ->with('error', "Kategori '{$category->name}' tidak bisa dihapus karena masih digunakan oleh {$bookCount} buku. Hapus atau pindahkan bukunya dulu.");
-    }
-
-    $category->delete();
-
-    return redirect()
-        ->route('categories.index')
-        ->with('success', 'Kategori berhasil dihapus');
+            ->with('success', 'Kategori berhasil dihapus');
     }
 }

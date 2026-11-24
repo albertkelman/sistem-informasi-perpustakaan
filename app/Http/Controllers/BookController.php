@@ -32,12 +32,7 @@ class BookController extends Controller
 
     public function store(BookStoreRequest $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'category_id' => 'required|exists:categories,id',
-            'stok' => 'required|integer|min:0',
-        ]);
+        $validated = $request->validated();
 
         Book::create($validated);
 
@@ -63,12 +58,7 @@ class BookController extends Controller
     {
         $book = Book::findOrFail($id);
 
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'category_id' => 'required|exists:categories,id',
-            'stok' => 'required|integer|min:0',
-        ]);
+        $validated = $request->validated();
 
         $book->update($validated);
 
@@ -87,16 +77,16 @@ class BookController extends Controller
         })
         ->count();
 
-    if ($activeBorrowingCount > 0) {
+        if ($activeBorrowingCount > 0) {
+            return redirect()
+                ->route('books.index')
+                ->with('error', "Buku '{$book->title}' tidak bisa dihapus karena masih dipinjam. Tunggu buku dikembalikan dulu.");
+        }
+
+        $book->delete();
+
         return redirect()
             ->route('books.index')
-            ->with('error', "Buku '{$book->title}' tidak bisa dihapus karena masih dipinjam. Tunggu buku dikembalikan dulu.");
-    }
-
-    $book->delete();
-
-    return redirect()
-        ->route('books.index')
-        ->with('success', 'Buku berhasil dihapus');
+            ->with('success', 'Buku berhasil dihapus');
     }
 }
