@@ -16,6 +16,12 @@
                         </div>
                     @endif
 
+                    @if (session('error'))
+                        <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+
                     <div class="mb-4 flex justify-end">
                         <a href="{{ route('borrowings.create') }}"
                             class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
@@ -28,7 +34,7 @@
                             <tr>
                                 <th class="border px-4 py-2 text-left">Member</th>
                                 <th class="border px-4 py-2 text-left">Petugas</th>
-                                <th class="border px-4 py-2 text-left">Tgl Pinjam</th>
+                                <th class="border px-4 py-2 text-left">Tanggal Pinjam</th>
                                 <th class="border px-4 py-2 text-left">Jatuh Tempo</th>
                                 <th class="border px-4 py-2 text-left">Status</th>
                                 <th class="border px-4 py-2 text-center">Aksi</th>
@@ -43,7 +49,7 @@
                                     <td class="border px-4 py-2">{{ $b->due_date->format('d-m-Y') }}</td>
                                     <td class="border px-4 py-2">
                                         @if ($b->status === 'borrowed')
-                                            @if ($b->due_date->isPast())
+                                            @if ($b->due_date->lt(today()))
                                                 @php
                                                     $daysLate = (int) $b->due_date->diffInDays(now());
                                                 @endphp
