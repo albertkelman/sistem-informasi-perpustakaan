@@ -8,6 +8,7 @@ use App\Models\Book;
 use App\Models\Member;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Requests\BorrowingStoreRequest;
 
 class BorrowingController extends Controller
 {
@@ -26,47 +27,40 @@ class BorrowingController extends Controller
         return view('borrowings.create', compact('members', 'books'));
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'member_id' => 'required|exists:members,id',
-            'book_id' => 'required|exists:books,id',
-            'jumlah' => 'required|integer|min:1',
+    public function store(BorrowingStoreRequest $request)
+{
+    $validated = $request->validated();
+    $book = Book::findOrFail($validated['book_id']);
+
+    // Cek stok cukup atau nggak
+    if ($book->stok < $validated['jumlah']) {
+        return back()
+            ->withInput()
+            ->with('error', "Stok buku '{$book->title}' tidak cukup. Stok tersedia: {$book->stok}");
+    }
+
+    DB::transaction(function () use ($validated, $book) {
+        $borrowing = Borrowing::create([
+            'user_id' => auth()->id(),
+            'member_id' => $validated['member_id'],
+            'tanggal_peminjaman' => now(),
+            'due_date' => now()->addDays(7),
+            'status' => 'borrowed',
         ]);
 
-        $book = Book::findOrFail($validated['book_id']);
+        BorrowingDetail::create([
+            'borrowing_id' => $borrowing->id,
+            'book_id' => $validated['book_id'],
+            'jumlah' => $validated['jumlah'],
+        ]);
 
-        // Cek stok cukup atau nggak
-        if ($book->stok < $validated['jumlah']) {
-            return back()
-                ->withInput()
-                ->with('error', "Stok buku '{$book->title}' tidak cukup. Stok tersedia: {$book->stok}");
-        }
+        $book->decrement('stok', $validated['jumlah']);
+    });
 
-        DB::transaction(function () use ($validated, $book) {
-            // 1. Bikin data borrowing
-            $borrowing = Borrowing::create([
-                'user_id' => auth()->id(),
-                'member_id' => $validated['member_id'],
-                'tanggal_peminjaman' => now(),
-                'due_date' => now()->addDays(7),
-                'status' => 'borrowed',
-            ]);
-
-            // 2. Bikin detail borrowing
-            BorrowingDetail::create([
-                'borrowing_id' => $borrowing->id,
-                'book_id' => $validated['book_id'],
-                'jumlah' => $validated['jumlah'],
-            ]);
-
-            // 3. Kurangi stok buku
-            $book->decrement('stok', $validated['jumlah']);
-        });
-        return redirect()
-            ->route('borrowings.index')
-            ->with('success', 'Peminjaman berhasil dibuat');
-    }
+    return redirect()
+        ->route('borrowings.index')
+        ->with('success', 'Peminjaman berhasil dibuat');
+}
 
     public function show(string $id)
     {
