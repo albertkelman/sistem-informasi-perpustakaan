@@ -20,7 +20,7 @@ class RoleMiddleware
         }
 
         if (!in_array(auth()->user()->role, $roles)) {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            abort(403, 'Halaman ini khusus untuk ' . implode(' atau ', $roles) . '. Role kamu: ' . auth()->user()->role);
         }
 
         return $next($request);
