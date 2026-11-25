@@ -102,35 +102,43 @@ class BorrowingController extends Controller
 
     public function update(Request $request, string $id)
     {
-        $borrowing = Borrowing::with('details.book')->findOrFail($id);
+        $request->validate(
+            ['status' => 'required|in:returned'],
+            [
+                'status.required' => 'Status wajib diisi.',
+                'status.in' => 'Status hanya bisa diubah menjadi Dikembalikan.',
+            ]
+        );
 
-        $validated = $request->validate([
-            'status' => 'required|in:borrowed,returned',
-        ]);
+        $processed = DB::transaction(function () use ($id) {
+            // Kunci baris transaksi supaya klik dua kali tidak diproses dua kali
+            $borrowing = Borrowing::with('details.book')->lockForUpdate()->findOrFail($id);
 
-        // Kalau status berubah dari borrowed jadi returned, kembaliin stok
-        if ($borrowing->status === 'borrowed' && $validated['status'] === 'returned') {
-            DB::transaction(function () use ($borrowing, $validated) {
-                $borrowing->update([
-                    'status' => 'returned',
-                    'tanggal_pengembalian' => now(),
-                ]);
+            if ($borrowing->status === 'returned') {
+                return false;
+            }
 
-                foreach ($borrowing->details as $detail) {
-                    $detail->book->increment('stok', $detail->jumlah);
-                }
-            });
+            $borrowing->update([
+                'status' => 'returned',
+                'tanggal_pengembalian' => now(),
+            ]);
 
+            foreach ($borrowing->details as $detail) {
+                $detail->book->increment('stok', $detail->jumlah);
+            }
+
+            return true;
+        });
+
+        if (! $processed) {
             return redirect()
-                ->route('borrowings.index')
-                ->with('success', 'Peminjaman berhasil dikembalikan, stok sudah ditambahkan');
+                ->route('borrowings.show', $id)
+                ->with('error', 'Transaksi ini sudah dikembalikan dan tidak bisa diproses ulang.');
         }
-
-        $borrowing->update(['status' => $validated['status']]);
 
         return redirect()
             ->route('borrowings.index')
-            ->with('success', 'Peminjaman berhasil diupdate');
+            ->with('success', 'Buku berhasil dikembalikan, stok sudah ditambahkan');
     }
 
     public function destroy(string $id)

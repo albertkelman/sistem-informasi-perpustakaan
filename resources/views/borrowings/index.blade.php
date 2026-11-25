@@ -51,7 +51,7 @@
                                         @if ($b->status === 'borrowed')
                                             @if ($b->due_date->lt(today()))
                                                 @php
-                                                    $daysLate = (int) $b->due_date->diffInDays(now());
+                                                    $daysLate = (int) $b->due_date->diffInDays(today());
                                                 @endphp
                                                 <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-semibold">
                                                     Terlambat {{ $daysLate }} hari
@@ -72,10 +72,12 @@
                                             class="inline-block px-3 py-1 bg-gray-500 text-white text-xs rounded hover:bg-gray-600">
                                             Detail
                                         </a>
-                                        <a href="{{ route('borrowings.edit', $b->id) }}"
-                                            class="inline-block px-3 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600">
-                                            Edit
-                                        </a>
+                                        @if ($b->status === 'borrowed')
+                                            <a href="{{ route('borrowings.edit', $b->id) }}"
+                                                class="inline-block px-3 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700">
+                                                Kembalikan
+                                            </a>
+                                        @endif
                                         <form action="{{ route('borrowings.destroy', $b->id) }}" method="POST" class="inline-block"
                                             onsubmit="return confirm('Yakin ingin menghapus data peminjaman ini? Kalau status masih dipinjam, stok akan dibalikin.');">
                                             @csrf
