@@ -107,24 +107,30 @@ class BorrowingController extends Controller
             ->with('success', 'Peminjaman berhasil diupdate');
     }
 
-    public function destroy(string $id)
-    {
-        $borrowing = Borrowing::with('details.book')->findOrFail($id);
-
-        DB::transaction(function () use ($borrowing) {
-            // Kalau masih status borrowed, kembaliin stok dulu
-            if ($borrowing->status === 'borrowed') {
-                foreach ($borrowing->details as $detail) {
-                    $detail->book->increment('stok', $detail->jumlah);
-                }
-            }
-
-            // Hapus borrowing (detail auto-hapus karena cascadeOnDelete di migration)
-            $borrowing->delete();
-        });
-
-        return redirect()
-            ->route('borrowings.index')
-            ->with('success', 'Peminjaman berhasil dihapus');
+     public function destroy(string $id) 
+    { 
+        $borrowing = Borrowing::with('details.book')->findOrFail($id); 
+ 
+        // Transaksi yang sudah dikembalikan adalah riwayat, tidak boleh dihapus 
+        if ($borrowing->status === 'returned') { 
+            return redirect()
+             ->route('borrowings.index') 
+                ->with('error', 'Transaksi yang sudah dikembalikan tidak bisa dihapus 
+karena merupakan riwayat peminjaman.'); 
+        } 
+ 
+        // Transaksi yang masih dipinjam boleh dibatalkan, stok dikembalikan 
+        DB::transaction(function () use ($borrowing) { 
+            foreach ($borrowing->details as $detail) { 
+                $detail->book->increment('stok', $detail->jumlah); 
+            } 
+ 
+            // Detail ikut terhapus karena cascadeOnDelete di migration 
+            $borrowing->delete(); 
+        }); 
+ 
+        return redirect() 
+            ->route('borrowings.index') 
+            ->with('success', 'Peminjaman dibatalkan, stok buku sudah dikembalikan'); 
     }
 }

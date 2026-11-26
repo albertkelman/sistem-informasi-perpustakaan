@@ -77,26 +77,36 @@ class BookController extends Controller
             ->with('success', 'Buku berhasil diupdate');
     }
 
-    public function destroy(string $id)
-    {
-        $book = Book::findOrFail($id);
-
-        $activeBorrowingCount = $book->borrowingDetails()
-        ->whereHas('borrowing', function ($query) {
-            $query->where('status', 'borrowed');
-        })
-        ->count();
-
-    if ($activeBorrowingCount > 0) {
-        return redirect()
-            ->route('books.index')
-            ->with('error', "Buku '{$book->title}' tidak bisa dihapus karena masih dipinjam. Tunggu buku dikembalikan dulu.");
-    }
-
-    $book->delete();
-
-    return redirect()
-        ->route('books.index')
-        ->with('success', 'Buku berhasil dihapus');
-    }
+     public function destroy(string $id) 
+    { 
+        $book = Book::findOrFail($id); 
+ 
+        // 1. Masih dipinjam 
+        $activeCount = $book->borrowingDetails() 
+            ->whereHas('borrowing', function ($query) { 
+                $query->where('status', 'borrowed'); 
+            }) 
+            ->count(); 
+ 
+        if ($activeCount > 0) { 
+            return redirect() 
+                ->route('books.index') 
+                ->with('error', "Buku '{$book->title}' tidak bisa dihapus karena 
+masih dipinjam. Tunggu buku dikembalikan dulu."); 
+        } 
+ 
+        // 2. Pernah dipinjam: riwayat transaksi harus tetap tersimpan 
+        if ($book->borrowingDetails()->exists()) { 
+            return redirect() 
+                ->route('books.index') 
+                ->with('error', "Buku '{$book->title}' tidak bisa dihapus karena 
+memiliki riwayat peminjaman. Riwayat transaksi perpustakaan harus tetap tersimpan."); 
+        } 
+ 
+        $book->delete(); 
+ 
+        return redirect() 
+            ->route('books.index') 
+            ->with('success', 'Buku berhasil dihapus'); 
+    } 
 }
