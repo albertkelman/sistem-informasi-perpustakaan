@@ -10,48 +10,43 @@
 
             {{-- 4 STATS CARDS --}}
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-
-                {{-- Card 1: Jumlah Judul Buku --}}
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-blue-500">
                     <div class="flex items-center justify-between">
                         <div>
                             <p class="text-sm font-medium text-gray-500 uppercase">Jumlah Judul Buku</p>
                             <p class="text-3xl font-bold text-gray-800 mt-2">{{ $totalJudulBuku }}</p>
                         </div>
-                        <div class="text-blue-500 text-4xl">📚</div>
+                        <div class="text-4xl">📚</div>
                     </div>
                 </div>
 
-                {{-- Card 2: Jumlah Stok Buku --}}
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-green-500">
                     <div class="flex items-center justify-between">
                         <div>
                             <p class="text-sm font-medium text-gray-500 uppercase">Jumlah Stok Buku</p>
                             <p class="text-3xl font-bold text-gray-800 mt-2">{{ $totalStokBuku }}</p>
                         </div>
-                        <div class="text-green-500 text-4xl">📚</div>
+                        <div class="text-4xl">📦</div>
                     </div>
                 </div>
 
-                {{-- Card 3: Jumlah Member --}}
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-yellow-500">
                     <div class="flex items-center justify-between">
                         <div>
                             <p class="text-sm font-medium text-gray-500 uppercase">Jumlah Member</p>
                             <p class="text-3xl font-bold text-gray-800 mt-2">{{ $totalMember }}</p>
                         </div>
-                        <div class="text-yellow-500 text-4xl">📚</div>
+                        <div class="text-4xl">👥</div>
                     </div>
                 </div>
 
-                {{-- Card 4: Jumlah Peminjaman Aktif --}}
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-red-500">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-sm font-medium text-gray-500 uppercase">Peminjaman Aktif</p>
-                            <p class="text-3xl font-bold text-gray-800 mt-2">{{ $totalPeminjamanAktif }}</p>
+                            <p class="text-sm font-medium text-gray-500 uppercase">Buku Sedang Dipinjam</p>
+                            <p class="text-3xl font-bold text-gray-800 mt-2">{{ $totalSedangDipinjam }}</p>
                         </div>
-                        <div class="text-red-500 text-4xl">📚</div>
+                        <div class="text-4xl">📖</div>
                     </div>
                 </div>
             </div>
@@ -81,12 +76,8 @@
                                 <tr>
                                     <td class="border px-4 py-2">{{ $b->member->name }}</td>
                                     <td class="border px-4 py-2">{{ $b->user->name }}</td>
-                                    <td class="border px-4 py-2">
-                                        {{ $b->tanggal_peminjaman ? \Illuminate\Support\Carbon::parse($b->tanggal_peminjaman)->format('d-m-Y') : '-' }}
-                                    </td>
-                                    <td class="border px-4 py-2">
-                                        {{ $b->due_date ? \Illuminate\Support\Carbon::parse($b->due_date)->format('d-m-Y') : '-' }}
-                                    </td>
+                                    <td class="border px-4 py-2">{{ $b->tanggal_peminjaman->format('d-m-Y') }}</td>
+                                    <td class="border px-4 py-2">{{ $b->due_date->format('d-m-Y') }}</td>
                                     <td class="border px-4 py-2">
                                         @if ($b->status === 'borrowed')
                                             <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">Dipinjam</span>
