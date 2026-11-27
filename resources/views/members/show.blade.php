@@ -6,7 +6,9 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+
+            {{-- DATA ANGGOTA --}}
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <table class="w-full">
@@ -44,6 +46,55 @@
                     </div>
                 </div>
             </div>
+
+            {{-- RIWAYAT PEMINJAMAN --}}
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Riwayat Peminjaman</h3>
+
+                    <table class="min-w-full border border-gray-300">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="border px-4 py-2 text-left">Tgl Pinjam</th>
+                                <th class="border px-4 py-2 text-left">Jatuh Tempo</th>
+                                <th class="border px-4 py-2 text-left">Tgl Kembali</th>
+                                <th class="border px-4 py-2 text-left">Buku</th>
+                                <th class="border px-4 py-2 text-left">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($member->borrowings->sortByDesc('created_at') as $b)
+                                <tr>
+                                    <td class="border px-4 py-2">{{ $b->tanggal_peminjaman->format('d-m-Y') }}</td>
+                                    <td class="border px-4 py-2">{{ $b->due_date->format('d-m-Y') }}</td>
+                                    <td class="border px-4 py-2">
+                                        {{ $b->tanggal_pengembalian ? $b->tanggal_pengembalian->format('d-m-Y') : '-' }}
+                                    </td>
+                                    <td class="border px-4 py-2">
+                                        @foreach ($b->details as $detail)
+                                            <div>{{ $detail->book->title }} ({{ $detail->jumlah }})</div>
+                                        @endforeach
+                                    </td>
+                                    <td class="border px-4 py-2">
+                                        @if ($b->status === 'borrowed')
+                                            <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">Dipinjam</span>
+                                        @else
+                                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Dikembalikan</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="border px-4 py-4 text-center text-gray-500">
+                                        Anggota ini belum pernah meminjam buku
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
     </div>
 </x-app-layout>

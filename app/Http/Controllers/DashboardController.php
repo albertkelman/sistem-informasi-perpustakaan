@@ -1,33 +1,37 @@
-<?php
+<?php 
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers; 
 
-use App\Models\Book;
+use App\Models\Book; 
+use App\Models\Borrowing; 
+use App\Models\BorrowingDetail; 
 use App\Models\Member;
-use App\Models\Borrowing;
 
-class DashboardController extends Controller
-{
-    public function index()
-    {
-        // 4 Stats untuk cards
-        $totalJudulBuku = Book::count();
-        $totalStokBuku = Book::sum('stok');
-        $totalMember = Member::count();
-        $totalPeminjamanAktif = Borrowing::where('status', 'borrowed')->count();
-
-        // 5 Peminjaman terakhir
-        $peminjamanTerakhir = Borrowing::with(['user', 'member', 'details.book'])
-            ->orderBy('created_at', 'desc')
-            ->take(5)
-            ->get();
-
-        return view('dashboard', compact(
-            'totalJudulBuku',
-            'totalStokBuku',
-            'totalMember',
-            'totalPeminjamanAktif',
-            'peminjamanTerakhir'
-        ));
-    }
-}
+class DashboardController extends Controller 
+{ 
+    public function index() 
+    { 
+        $totalJudulBuku = Book::count(); 
+        $totalStokBuku = Book::sum('stok'); 
+        $totalMember = Member::count(); 
+ 
+        // Jumlah eksemplar buku yang sedang dipinjam (belum dikembalikan) 
+        $totalSedangDipinjam = BorrowingDetail::whereHas('borrowing', function 
+($query) { 
+            $query->where('status', 'borrowed'); 
+        })->sum('jumlah'); 
+ 
+        $peminjamanTerakhir = Borrowing::with(['user', 'member']) 
+            ->orderBy('created_at', 'desc') 
+            ->take(5) 
+            ->get(); 
+ 
+        return view('dashboard', compact( 
+            'totalJudulBuku', 
+            'totalStokBuku', 
+            'totalMember', 
+            'totalSedangDipinjam', 
+            'peminjamanTerakhir' 
+        )); 
+    } 
+} 

@@ -9,9 +9,9 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\BorrowingController;
  use App\Http\Controllers\DashboardController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', function () { 
+    return redirect()->route('dashboard'); 
+}); 
 
 Route::get('/dashboard', [DashboardController::class, 'index']) 
     ->middleware(['auth', 'verified']) 

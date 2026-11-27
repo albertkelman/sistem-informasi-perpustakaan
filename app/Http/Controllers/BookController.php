@@ -71,16 +71,24 @@ class BookController extends Controller
     {
         $book = Book::findOrFail($id);
 
-        $activeBorrowingCount = $book->borrowingDetails()
-        ->whereHas('borrowing', function ($query) {
-            $query->where('status', 'borrowed');
-        })
-        ->count();
+        // 1. Masih dipinjam
+        $activeCount = $book->borrowingDetails()
+            ->whereHas('borrowing', function ($query) {
+                $query->where('status', 'borrowed');
+            })
+            ->count();
 
-        if ($activeBorrowingCount > 0) {
+        if ($activeCount > 0) {
             return redirect()
                 ->route('books.index')
                 ->with('error', "Buku '{$book->title}' tidak bisa dihapus karena masih dipinjam. Tunggu buku dikembalikan dulu.");
+        }
+
+        // 2. Pernah dipinjam: riwayat transaksi harus tetap tersimpan
+        if ($book->borrowingDetails()->exists()) {
+            return redirect()
+                ->route('books.index')
+                ->with('error', "Buku '{$book->title}' tidak bisa dihapus karena memiliki riwayat peminjaman. Riwayat transaksi perpustakaan harus tetap tersimpan.");
         }
 
         $book->delete();

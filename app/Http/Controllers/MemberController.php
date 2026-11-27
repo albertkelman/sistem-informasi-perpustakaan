@@ -31,8 +31,8 @@ class MemberController extends Controller
 
     public function show(string $id)
     {
-        $member = Member::with('borrowings')->findOrFail($id);
-        return view('members.show', compact('member'));
+        $member = Member::with('borrowings.details.book')->findOrFail($id); 
+        return view('members.show', compact('member')); 
     }
 
     public function edit(string $id)
