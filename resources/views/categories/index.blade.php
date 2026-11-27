@@ -22,12 +22,14 @@
                         </div>
                     @endif
 
-                    <div class="mb-4 flex justify-end">
-                        <a href="{{ route('categories.create') }}"
-                            class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                            + Tambah Kategori
-                        </a>
-                    </div>
+                    @can('manage-categories')
+                        <div class="mb-4 flex justify-end">
+                            <a href="{{ route('categories.create') }}"
+                                class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                                + Tambah Kategori
+                            </a>
+                        </div>
+                    @endcan
 
                     <form method="GET" action="{{ route('categories.index') }}" class="mb-4 flex gap-2">
                         <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari nama kategori..." class="flex-1 border border-gray-300 rounded-md shadow-sm p-2">
@@ -72,19 +74,21 @@
                                                 class="inline-block px-3 py-1 bg-gray-500 text-white text-xs rounded hover:bg-gray-600">
                                                 Detail
                                             </a>
-                                            <a href="{{ route('categories.edit', $category->id) }}"
-                                                class="inline-block px-3 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600">
-                                                Edit
-                                            </a>
-                                            <form action="{{ route('categories.destroy', $category->id) }}" method="POST" class="inline-block"
-                                                onsubmit="return confirm('Yakin ingin menghapus kategori ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit"
-                                                    class="px-3 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600">
-                                                    Hapus
-                                                </button>
-                                            </form>
+                                            @can('manage-categories')
+                                                <a href="{{ route('categories.edit', $category->id) }}"
+                                                    class="inline-block px-3 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600">
+                                                    Edit
+                                                </a>
+                                                <form action="{{ route('categories.destroy', $category->id) }}" method="POST" class="inline-block"
+                                                    onsubmit="return confirm('Yakin ingin menghapus kategori ini?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                        class="px-3 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600">
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            @endcan
                                         </td>
                                     </tr>
                                 @endforeach
