@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Borrowing;
-use App\Models\BorrowingDetail;
 use App\Models\Book;
 use App\Models\Member;
 use Illuminate\Http\Request;
@@ -29,8 +28,8 @@ class BorrowingController extends Controller
     }
 
     public function store(BorrowingStoreRequest $request)
-{
-    $validated = $request->validated();
+    {
+        $validated = $request->validated();
 
         // Ambil hanya baris yang bukunya dipilih
         $items = collect($validated['items'])
@@ -79,7 +78,7 @@ class BorrowingController extends Controller
         return redirect()
             ->route('borrowings.index')
             ->with('success', 'Peminjaman berhasil dibuat');
-}
+    }
 
     public function show(string $id)
     {
@@ -141,30 +140,29 @@ class BorrowingController extends Controller
             ->with('success', 'Buku berhasil dikembalikan, stok sudah ditambahkan');
     }
 
-     public function destroy(string $id) 
-    { 
-        $borrowing = Borrowing::with('details.book')->findOrFail($id); 
- 
-        // Transaksi yang sudah dikembalikan adalah riwayat, tidak boleh dihapus 
-        if ($borrowing->status === 'returned') { 
+    public function destroy(string $id)
+    {
+        $borrowing = Borrowing::with('details.book')->findOrFail($id);
+
+        // Transaksi yang sudah dikembalikan adalah riwayat, tidak boleh dihapus
+        if ($borrowing->status === 'returned') {
             return redirect()
-             ->route('borrowings.index') 
-                ->with('error', 'Transaksi yang sudah dikembalikan tidak bisa dihapus 
-karena merupakan riwayat peminjaman.'); 
-        } 
- 
-        // Transaksi yang masih dipinjam boleh dibatalkan, stok dikembalikan 
-        DB::transaction(function () use ($borrowing) { 
-            foreach ($borrowing->details as $detail) { 
-                $detail->book->increment('stok', $detail->jumlah); 
-            } 
- 
-            // Detail ikut terhapus karena cascadeOnDelete di migration 
-            $borrowing->delete(); 
-        }); 
- 
-        return redirect() 
-            ->route('borrowings.index') 
-            ->with('success', 'Peminjaman dibatalkan, stok buku sudah dikembalikan'); 
+                ->route('borrowings.index')
+                ->with('error', 'Transaksi yang sudah dikembalikan tidak bisa dihapus karena merupakan riwayat peminjaman.');
+        }
+
+        // Transaksi yang masih dipinjam boleh dibatalkan, stok dikembalikan
+        DB::transaction(function () use ($borrowing) {
+            foreach ($borrowing->details as $detail) {
+                $detail->book->increment('stok', $detail->jumlah);
+            }
+
+            // Detail ikut terhapus karena cascadeOnDelete di migration
+            $borrowing->delete();
+        });
+
+        return redirect()
+            ->route('borrowings.index')
+            ->with('success', 'Peminjaman dibatalkan, stok buku sudah dikembalikan');
     }
 }
