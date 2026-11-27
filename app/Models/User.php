@@ -61,4 +61,12 @@ class User extends Authenticatable
     {
         return $this->role === 'petugas';
     }
+
+    /**
+     * Transaksi peminjaman yang dicatat oleh user ini.
+     */
+    public function borrowings()
+    {
+        return $this->hasMany(Borrowing::class);
+    }
 }
