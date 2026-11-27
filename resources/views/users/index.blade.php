@@ -16,6 +16,12 @@
                         </div>
                     @endif
 
+                    @if (session('error'))
+                        <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+
                     @can('manage-users')
                         <div class="mb-4 flex justify-end">
                             <a href="{{ route('users.create') }}"
@@ -78,15 +84,17 @@
                                                 class="inline-block px-3 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600">
                                                 Edit
                                             </a>
-                                            <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="inline-block"
-                                                onsubmit="return confirm('Yakin ingin menghapus user ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit"
-                                                    class="px-3 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600">
-                                                    Hapus
-                                                </button>
-                                            </form>
+                                            @unless ($user->is(auth()->user()))
+                                                <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="inline-block"
+                                                    onsubmit="return confirm('Yakin ingin menghapus user ini?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                        class="px-3 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600">
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            @endunless
                                         </td>
                                     </tr>
                                 @endforeach
