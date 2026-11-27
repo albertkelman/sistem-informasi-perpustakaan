@@ -9,6 +9,13 @@
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
+
+                    @if (session('error'))
+                        <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+                    
                     <table class="w-full mb-6">
                         <tr>
                             <td class="py-2 w-1/3 font-medium text-gray-700">Member</td>

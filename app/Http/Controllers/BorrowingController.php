@@ -9,6 +9,7 @@ use App\Models\Member;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Requests\BorrowingStoreRequest;
+use Illuminate\Validation\ValidationException;
 
 class BorrowingController extends Controller
 {
@@ -30,36 +31,54 @@ class BorrowingController extends Controller
     public function store(BorrowingStoreRequest $request)
 {
     $validated = $request->validated();
-    $book = Book::findOrFail($validated['book_id']);
 
-    // Cek stok cukup atau nggak
-    if ($book->stok < $validated['jumlah']) {
-        return back()
-            ->withInput()
-            ->with('error', "Stok buku '{$book->title}' tidak cukup. Stok tersedia: {$book->stok}");
-    }
+        // Ambil hanya baris yang bukunya dipilih
+        $items = collect($validated['items'])
+            ->filter(fn ($item) => ! empty($item['book_id']))
+            ->values();
 
-    DB::transaction(function () use ($validated, $book) {
-        $borrowing = Borrowing::create([
-            'user_id' => auth()->id(),
-            'member_id' => $validated['member_id'],
-            'tanggal_peminjaman' => now(),
-            'due_date' => now()->addDays(7),
-            'status' => 'borrowed',
-        ]);
+        if ($items->isEmpty()) {
+            throw ValidationException::withMessages([
+                'items' => 'Pilih minimal satu buku.',
+            ]);
+        }
 
-        BorrowingDetail::create([
-            'borrowing_id' => $borrowing->id,
-            'book_id' => $validated['book_id'],
-            'jumlah' => $validated['jumlah'],
-        ]);
+        DB::transaction(function () use ($validated, $items) {
+            // 1. Catat transaksi peminjaman
+            $borrowing = Borrowing::create([
+                'user_id' => auth()->id(),
+                'member_id' => $validated['member_id'],
+                'tanggal_peminjaman' => now(),
+                'due_date' => now()->addDays(7),
+                'status' => 'borrowed',
+            ]);
 
-        $book->decrement('stok', $validated['jumlah']);
-    });
+            foreach ($items as $item) {
+                // Kunci baris buku supaya stok tidak dibaca ganda oleh request lain
+                $book = Book::lockForUpdate()->findOrFail($item['book_id']);
 
-    return redirect()
-        ->route('borrowings.index')
-        ->with('success', 'Peminjaman berhasil dibuat');
+                // 2. Cek stok setiap buku
+                if ($book->stok < $item['jumlah']) {
+                    // Exception membatalkan seluruh transaksi (rollback)
+                    throw ValidationException::withMessages([
+                        'items' => "Stok buku '{$book->title}' tidak cukup. Stok tersedia: {$book->stok}.",
+                    ]);
+                }
+
+                // 3. Catat detail buku yang dipinjam
+                $borrowing->details()->create([
+                    'book_id' => $book->id,
+                    'jumlah' => $item['jumlah'],
+                ]);
+
+                // 4. Kurangi stok
+                $book->decrement('stok', $item['jumlah']);
+            }
+        });
+
+        return redirect()
+            ->route('borrowings.index')
+            ->with('success', 'Peminjaman berhasil dibuat');
 }
 
     public function show(string $id)
@@ -70,41 +89,56 @@ class BorrowingController extends Controller
 
     public function edit(string $id)
     {
-        $borrowing = Borrowing::with('details.book')->findOrFail($id);
+        $borrowing = Borrowing::with(['member', 'details.book'])->findOrFail($id);
+
+        if ($borrowing->status === 'returned') {
+            return redirect()
+                ->route('borrowings.show', $borrowing->id)
+                ->with('error', 'Transaksi ini sudah dikembalikan dan tidak bisa diproses ulang.');
+        }
+
         return view('borrowings.edit', compact('borrowing'));
     }
 
     public function update(Request $request, string $id)
     {
-        $borrowing = Borrowing::with('details.book')->findOrFail($id);
+        $request->validate(
+            ['status' => 'required|in:returned'],
+            [
+                'status.required' => 'Status wajib diisi.',
+                'status.in' => 'Status hanya bisa diubah menjadi Dikembalikan.',
+            ]
+        );
 
-        $validated = $request->validate([
-            'status' => 'required|in:borrowed,returned',
-        ]);
+        $processed = DB::transaction(function () use ($id) {
+            // Kunci baris transaksi supaya klik dua kali tidak diproses dua kali
+            $borrowing = Borrowing::with('details.book')->lockForUpdate()->findOrFail($id);
 
-        // Kalau status berubah dari borrowed jadi returned, kembaliin stok
-        if ($borrowing->status === 'borrowed' && $validated['status'] === 'returned') {
-            DB::transaction(function () use ($borrowing, $validated) {
-                $borrowing->update([
-                    'status' => 'returned',
-                    'tanggal_pengembalian' => now(),
-                ]);
+            if ($borrowing->status === 'returned') {
+                return false;
+            }
 
-                foreach ($borrowing->details as $detail) {
-                    $detail->book->increment('stok', $detail->jumlah);
-                }
-            });
+            $borrowing->update([
+                'status' => 'returned',
+                'tanggal_pengembalian' => now(),
+            ]);
 
+            foreach ($borrowing->details as $detail) {
+                $detail->book->increment('stok', $detail->jumlah);
+            }
+
+            return true;
+        });
+
+        if (! $processed) {
             return redirect()
-                ->route('borrowings.index')
-                ->with('success', 'Peminjaman berhasil dikembalikan, stok sudah ditambahkan');
+                ->route('borrowings.show', $id)
+                ->with('error', 'Transaksi ini sudah dikembalikan dan tidak bisa diproses ulang.');
         }
-
-        $borrowing->update(['status' => $validated['status']]);
 
         return redirect()
             ->route('borrowings.index')
-            ->with('success', 'Peminjaman berhasil diupdate');
+            ->with('success', 'Buku berhasil dikembalikan, stok sudah ditambahkan');
     }
 
      public function destroy(string $id) 
