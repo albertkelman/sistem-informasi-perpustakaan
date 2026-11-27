@@ -52,8 +52,7 @@ Aplikasi web manajemen perpustakaan sederhana dengan fitur:
 Proyek sedang dalam tahap pengembangan sebagai bagian dari UAS Pemrograman Web Framework. Checkpoint:
 
 - [x] Pertemuan 9 — Setup Laravel & GitHub
-- [ ] Pertemuan 10 — MVC & Database
-- [ ] Pertemuan 11 — CRUD
-- [ ] Pertemuan 13 — Validation & Relationship
-- [ ] Pertemuan 14 — Authentication & Authorization
-- [ ] Pertemuan 16 — UAS Final Presentation
+- [x] Pertemuan 10 — MVC & Database
+- [x] Pertemuan 11 — CRUD
+- [x] Pertemuan 13 — Validation & Relationship
+- [x] Pertemuan 14 — Authentication & Authorization
