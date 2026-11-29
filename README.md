@@ -48,12 +48,16 @@ Pembatasan akses dilakukan di sisi server menggunakan **middleware `role`** dan 
 - Semua halaman internal hanya bisa diakses setelah login
 - Registrasi publik dinonaktifkan, akun hanya dibuat oleh admin
 
+![Authentication](docs/authentication.png)
+
 **2. Dashboard**
 - Jumlah judul buku
 - Jumlah stok buku
 - Jumlah anggota
 - Jumlah buku yang sedang dipinjam
 - 5 transaksi peminjaman terakhir
+
+![Dashboard](docs/dashboard.png)
 
 **3. Manajemen Pengguna** (khusus admin)
 - Daftar, detail, tambah, edit, dan hapus user
@@ -62,10 +66,14 @@ Pembatasan akses dilakukan di sisi server menggunakan **middleware `role`** dan 
 - Admin tidak bisa menghapus akunnya sendiri atau mengubah role akunnya sendiri
 - User yang sudah mencatat transaksi tidak bisa dihapus
 
+![Users](docs/users.png)
+
 **4. Manajemen Kategori**
 - Daftar, detail (beserta buku di dalamnya), tambah, edit, dan hapus kategori
 - Pencarian dan pagination
 - Kategori yang masih dipakai buku tidak bisa dihapus
+
+![Categories](docs/categories.png)
 
 **5. Manajemen Buku**
 - Daftar, detail, tambah, edit, dan hapus buku
@@ -73,9 +81,13 @@ Pembatasan akses dilakukan di sisi server menggunakan **middleware `role`** dan 
 - Pencarian berdasarkan judul atau penulis, dan pagination
 - Buku yang sedang atau pernah dipinjam tidak bisa dihapus, supaya riwayat transaksi tetap utuh
 
+![Books](docs/books.png)
+
 **6. Manajemen Anggota**
 - Daftar, detail (beserta riwayat peminjaman), tambah, edit, dan hapus anggota
 - Anggota yang punya peminjaman aktif atau riwayat peminjaman tidak bisa dihapus
+
+![Members](docs/members.png)
 
 **7. Peminjaman dan Pengembalian**
 - Satu transaksi bisa berisi hingga 3 judul buku sekaligus
@@ -85,6 +97,8 @@ Pembatasan akses dilakukan di sisi server menggunakan **middleware `role`** dan 
 - Transaksi yang sudah dikembalikan tidak bisa diproses ulang, sehingga stok tidak bertambah dua kali
 - Penanda "Terlambat X hari" untuk peminjaman yang melewati jatuh tempo
 - Transaksi yang masih dipinjam bisa dibatalkan (stok dikembalikan). Transaksi yang sudah dikembalikan tidak bisa dihapus
+
+![Borrowings](docs/borrowings.png)
 
 ---
 
